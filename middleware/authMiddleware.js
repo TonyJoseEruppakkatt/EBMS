@@ -1,0 +1,43 @@
+const jwt = require("jsonwebtoken");
+
+const authMiddleware = (req, res, next) => {
+
+    // Get Authorization header
+    const authHeader = req.headers.authorization;
+
+    // Check if token exists
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+
+        return res.status(401).json({
+            message: "Access Denied. No Token Provided."
+        });
+
+    }
+
+    try {
+
+        // Extract token
+        const token = authHeader.split(" ")[1];
+
+        // Verify token
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        // Save user information
+        req.user = decoded;
+
+        // Continue to next function
+        next();
+
+    } catch (error) {
+
+        return res.status(401).json({
+
+            message: "Invalid Token"
+
+        });
+
+    }
+
+};
+
+module.exports = authMiddleware;
